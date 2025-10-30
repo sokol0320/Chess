@@ -6,32 +6,112 @@
         xmlns:local="clr-namespace:Chesses"
         mc:Ignorable="d"
         Icon="assets/icon.ico"
-        Title="Chess" Height="800" Width="800" WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        Title="Chess" Height="800" Width="1000" WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
         Background="Black">
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="700"/>
+            <ColumnDefinition Width="300"/>
+        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-
-        <Grid>
-            <StackPanel Grid.Row="0" Orientation="Horizontal" Background="LightGray">
-                <Button Content="Нова гра" Margin="5" Click="Button_Click"/>
-                <Button Content="Вихід" Margin="5"/>
+        <!-- Панель меню -->
+        <Grid Grid.ColumnSpan="2" Background="LightGray">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="New Game" Margin="5" Click="Button_Click" Width="80"/>
+                <Button Content="Exit" Margin="5" Click="Exit_Click" Width="80"/>
             </StackPanel>
         </Grid>
-        <Grid Height="700" Width="700" Grid.Row="1" x:Name="GridBoard"
+
+        <!-- Шахматная доска -->
+        <Grid Grid.Row="1" Grid.Column="0" x:Name="GridBoard"
               MouseDown="GridBoard_MouseDown">
             <Grid.Background>
-                <ImageBrush Stretch="Fill" ImageSource="assets/Board.png"
-        AlignmentY="Top" AlignmentX="Center"></ImageBrush>
+                <ImageBrush Stretch="Fill" ImageSource="assets/Board.png"/>
             </Grid.Background>
-            <UniformGrid x:Name="HighLightGrid"
-                         Rows="8"
-                         Columns="8"/>
+            <UniformGrid x:Name="HighLightGrid" Rows="8" Columns="8"/>
             <UniformGrid x:Name="PieceGrid" Rows="8" Columns="8" RenderOptions.BitmapScalingMode="HighQuality"/>
             <ContentControl x:Name="MenuContainer"/>
         </Grid>
+
+        <!-- Чат панель -->
+        <Border Grid.Row="1" Grid.Column="1" Background="White" Margin="5" BorderBrush="Gray" BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Панель подключения -->
+                <GroupBox Grid.Row="0" Header="Chat Connection" Margin="5">
+                    <StackPanel Orientation="Vertical">
+                        <StackPanel Orientation="Horizontal" Margin="0,5">
+                            <RadioButton x:Name="ServerRadio" Content="Create Server" GroupName="Role" IsChecked="True"/>
+                            <RadioButton x:Name="ClientRadio" Content="Connect to Server" GroupName="Role" Margin="10,0,0,0"/>
+                        </StackPanel>
+
+                        <Grid Margin="0,5,0,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="IP:" VerticalAlignment="Center" Grid.Row="0" Grid.Column="0" Margin="5"/>
+                            <TextBox x:Name="IpTextBox" Text="127.0.0.1" Grid.Row="0" Grid.Column="1" Margin="5"
+                                     IsEnabled="{Binding IsChecked, ElementName=ClientRadio}"/>
+
+                            <TextBlock Text="Port:" VerticalAlignment="Center" Grid.Row="0" Grid.Column="2" Margin="5,5,5,5"/>
+                            <TextBox x:Name="PortTextBox" Text="8080" Grid.Row="0" Grid.Column="3" Margin="5"/>
+
+                            <Button x:Name="ConnectButton" Content="Connect" Click="ConnectButton_Click" 
+                                    Grid.Row="0" Grid.Column="4" Width="60" Margin="5"/>
+                        </Grid>
+
+                        <TextBlock x:Name="ConnectionStatus" Text="Not connected" Foreground="Red" FontSize="10" Margin="5"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Сообщения чата -->
+                <GroupBox Grid.Row="1" Header="Chat Messages" Margin="5">
+                    <ListBox x:Name="ChatListBox" BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" Margin="2"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </GroupBox>
+
+                <!-- Панель ввода сообщения -->
+                <GroupBox Grid.Row="2" Header="Send Message" Margin="5">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="MessageTextBox" Grid.Column="0" KeyDown="MessageTextBox_KeyDown"/>
+                        <Button x:Name="SendButton" Content="Send" Grid.Column="1" Margin="5,0,0,0" 
+                                Click="SendButton_Click" IsEnabled="False" Width="60"/>
+                    </Grid>
+                </GroupBox>
+
+                <!-- Статус -->
+                <StatusBar Grid.Row="3" Background="LightBlue">
+                    <TextBlock x:Name="ChatStatus" Text="Select role and click Connect" FontSize="10"/>
+                </StatusBar>
+            </Grid>
+        </Border>
     </Grid>
 </Window>
